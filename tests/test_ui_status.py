@@ -53,3 +53,32 @@ assert.deepEqual(weeks(new Date('2026-11-15T19:00:00Z')).map(x=>x.key),['2026-11
 assert.deepEqual(weeks(new Date('2026-11-14T10:00:00Z')).map(x=>x.key),['2026-11-09','2026-11-16']);
 """
         subprocess.run(['node','-e',code],check=True,capture_output=True,text=True)
+
+    def test_short_week_render_does_not_invent_classes(self):
+        code="""
+const assert=require('node:assert/strict');
+const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const period=[{start:new Date('2026-12-28T00:00:00Z')}];
+let selectedWeek=0, selectedDay=1, dep='ИКиМ', group='TEST-26-1';
+const g={days:Object.fromEntries(DAYS.map(d=>[d,[]]))};
+g.days['Вторник']=[{date:'29.12.26',number:1,time:'08:10–09:40',subject:'Математика',teacher:'Учитель',room:'101'}];
+let schedule={dates:['28.12.26','29.12.26','30.12.26','31.12.26'],groups:{'TEST-26-1':g},file:'test.xls'};
+const nodes={};function $(id){return nodes[id]??={}}
+function entry(){return schedule} function showWeekTabs(){} function showDayTabs(){} function renderTrust(){} function renderSelectedStatus(){}
+function addDays(d,n){return new Date(+d+n*86400000)} function datesRU(d){return d.toISOString().slice(0,10).split('-').reverse().join('.').slice(0,8)+d.toISOString().slice(2,4)}
+// Use the exact printed format, e.g. 28.12.26.
+datesRU=d=>d.toISOString().slice(0,10).split('-').reverse().map((s,i)=>i===2?s.slice(2):s).join('.');
+function dateKey(d){return d.toISOString().slice(0,10)} function esc(x){return String(x)} function roomValue(x){return x}
+"""+function('render')+"""
+render();
+assert.equal((nodes.days.innerHTML.match(/День не опубликован в исходном XLS/g)||[]).length,2);
+assert.equal((nodes.days.innerHTML.match(/<article class="lesson">/g)||[]).length,1);
+assert(nodes.days.innerHTML.includes('Математика'));
+assert(nodes.days.innerHTML.includes('Занятий не указано'));
+assert(!nodes.print.disabled);
+schedule.dates=['29.12.26','30.12.26','01.01.27'];
+render();assert.equal((nodes.days.innerHTML.match(/День не опубликован в исходном XLS/g)||[]).length,3);
+schedule=null; selectedWeek=1;period.push({start:new Date('2027-01-04T00:00:00Z')});
+render();assert(nodes.days.innerHTML.includes('Следующая неделя ещё не получена'));assert(nodes.print.disabled);
+"""
+        subprocess.run(['node','-e',code],check=True,capture_output=True,text=True)

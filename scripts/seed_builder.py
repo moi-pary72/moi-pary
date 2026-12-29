@@ -3,7 +3,7 @@ Not needed for hosted runtime; examples show the week 09.11-14.11.2026."""
 import json,re,sys,datetime,math
 from pathlib import Path
 from xls_biff import xls_book
-PARSER_VERSION=4
+PARSER_VERSION=5
 DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота']
 DAY_RE=re.compile(r'(Понедельник|Вторник|Среда|Четверг|Пятница|Пянтица|Суббота)\s+(\d{2}\.\d{2}\.\d{2})',re.I)
 TIME_RE=re.compile(r'(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})')
@@ -23,17 +23,18 @@ def clean_room(val):
  return text
 
 def parse_xls(raw_path):
- data={};dates=[]
+ data={};dates=[];sheet_dates=[]
  for sh in xls_book(raw_path):
   cells=sh['cells'];h=sh['height'];w=sh['width']; headers=[]
   for c in range(3,w,3):
    t=clean(cells.get((0,c)))
    if t and not t.startswith(('Фамилия','Каб')) and re.search(r'-\d{2}-',t):headers.append((c,t))
-  day='';date=''
+  day='';date='';seen=[]
   for r in range(1,h):
    dt=DAY_RE.search(clean(cells.get((r,0))))
    if dt:
     day=dt.group(1).replace('Пянтица','Пятница').capitalize();date=dt.group(2)
+    seen.append([day,date])
     if date not in dates:dates.append(date)
    if not day:continue
    time_raw=clean(cells.get((r,2)));m=TIME_RE.search(time_raw)
@@ -49,9 +50,10 @@ def parse_xls(raw_path):
     dest=data.setdefault(grp,{'days':{day:[] for day in DAYS}})
     lesson={'date':date,'number':number,'time':tm,'subject':subject,'teacher':teacher,'room':room}
     if lesson not in dest['days'][day]:dest['days'][day].append(lesson)
+  sheet_dates.append(seen)
  for grp in data:
   if not any(data[grp]['days'].values()):raise ValueError('Пустая группа '+grp)
- return {'groups':data,'dates':dates,'format':'xls'}
+ return {'groups':data,'dates':dates,'sheet_dates':sheet_dates,'format':'xls'}
 
 def parse_pdf(raw_path):
  import fitz

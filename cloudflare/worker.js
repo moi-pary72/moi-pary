@@ -6,6 +6,7 @@ const BASE = `https://api.github.com/repos/${REPO}`;
 const STATUS_URL = `https://raw.githubusercontent.com/${REPO}/main/data/sync-status.json`;
 const MAX_STALE_MS = 90 * 60_000;
 const COOLDOWN_MS = 60 * 60_000;
+const SOURCE_ERROR_RETRY_MS = 240 * 60_000;
 const FUTURE_TOLERANCE_MS = 5 * 60_000;
 
 function isoAge(timestamp, now) {
@@ -35,11 +36,13 @@ function latestRunAt(runs, now) {
 export async function check(env, now=new Date()) {
   const status = await getJSON(`${STATUS_URL}?t=${now.getTime()}`,{headers:{'Cache-Control':'no-cache'}});
   const age = isoAge(status.checked_at,now);
-  if (Array.isArray(status.errors) && status.errors.length) {
+  const sourceError = Array.isArray(status.errors) && status.errors.length > 0;
+  if (sourceError) {
     console.error('Official source check reported errors; original timetable remains authoritative');
-    return 'source-error';
-  }
-  if (age <= MAX_STALE_MS) return 'fresh';
+    // Never loop on a fresh failure. If even failed checks have stopped,
+    // permit a bounded recovery attempt; the parser still validates every XLS.
+    if (age < SOURCE_ERROR_RETRY_MS) return 'source-error-cooldown';
+  } else if (age <= MAX_STALE_MS) return 'fresh';
   if (!env.GITHUB_TOKEN) throw new Error('Missing GITHUB_TOKEN secret; no dispatch');
   const headers = githubHeaders(env.GITHUB_TOKEN);
   // GitHub workflow history provides a durable rate limit without Cloudflare KV.
@@ -47,10 +50,11 @@ export async function check(env, now=new Date()) {
   const mostRecent = latestRunAt(runs,now);
   const busy = runs.workflow_runs.some(run=>['queued','in_progress','waiting','pending','requested'].includes(run.status));
   if (busy) return 'github-run-active';
-  if (mostRecent && now.getTime()-mostRecent < COOLDOWN_MS) return 'github-run-cooldown';
+  const cooldown = sourceError ? SOURCE_ERROR_RETRY_MS : COOLDOWN_MS;
+  if (mostRecent && now.getTime()-mostRecent < cooldown) return 'github-run-cooldown';
   const dispatch = await fetch(`${BASE}/dispatches`,{
     method:'POST', headers:{...headers,'Content-Type':'application/json'},
-    body:JSON.stringify({event_type:'refresh-timetables',client_payload:{trigger:'cloudflare',reason:'stale_source_check'}}),
+    body:JSON.stringify({event_type:'refresh-timetables',client_payload:{trigger:'cloudflare',reason:sourceError?'stale_source_error':'stale_source_check'}}),
     signal:AbortSignal.timeout(15000)
   });
   if (dispatch.status!==204) throw new Error(`GitHub dispatch rejected: HTTP ${dispatch.status}`);
@@ -61,7 +65,7 @@ export default {
     const url = new URL(request.url);
     if (request.method!=='GET' || !['/','/health'].includes(url.pathname)) return new Response('Not found',{status:404});
     return Response.json({service:'moi-pary72-freshness-monitor',mode:'cloudflare-cron-github-refresh',
-      configured:Boolean(env.GITHUB_TOKEN),cadence:'every 30 minutes', max_age_minutes:90,
+      configured:Boolean(env.GITHUB_TOKEN),cadence:'every 30 minutes', max_age_minutes:90, source_error_retry_minutes:240,
       note:'Public HTTP endpoint never launches a sync'}, {headers:{'Cache-Control':'no-store'}});
   },
   async scheduled(_event,env,ctx){ctx.waitUntil(check(env).then(x=>console.log('monitor:',x)).catch(e=>{console.error('Monitor check failed:',e.message);throw e;}));}
