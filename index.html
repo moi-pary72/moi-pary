@@ -207,6 +207,7 @@ function render(){showWeekTabs();showDayTabs();const headingDate=addDays(period[
  else for(let i=0;i<DAYS.length;i++){
    const ls=g.days?.[DAYS[i]]||[],date=addDays(period[selectedWeek].start,i);
    html+=`<section class="day${i===selectedDay?' active-day':''}" id="day${i}" aria-label="${DAYS[i]}"><div class="day-title"><span>${DAYS[i]}</span><time datetime="${dateKey(date)}">${datesRU(date)}</time></div>`;
+   if(!d.dates.includes(datesRU(date))){html+='<div class="empty">День не опубликован в исходном XLS</div></section>';continue}
    if(!ls.length){html+='<div class="empty">Занятий не указано</div></section>';continue}
    for(const x of ls){const time=String(x.time||'—').replace(/\s*[-–—]\s*/g,'–'),number=x.number==null?'·':esc(x.number),validRoom=roomValue(x.room),room=validRoom?esc(validRoom):'Не указан';
      html+=`<article class="lesson"><div class="lesson-time"><span class="lesson-number">${number==='·'?'Пара ·':`${number} пара`}</span><span class="lesson-clock">${esc(time)}</span></div><div class="lesson-text"><div class="lesson-subject">${esc(x.subject||'—')}</div><div class="lesson-teacher">${esc(x.teacher||'Преподаватель не указан')}</div></div><span class="lesson-room${validRoom?'':' unknown'}" aria-label="Кабинет: ${validRoom?esc(validRoom):'не указан'}">${room}</span></article>`;

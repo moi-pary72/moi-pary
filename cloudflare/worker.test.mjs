@@ -33,9 +33,22 @@ test('stale and no recent job, one dispatch',async()=>{
   assert.equal(r.result,'github-dispatch-accepted-not-published');assert.equal(r.calls.length,3);
   assert.deepEqual(r.calls[2].slice(1),['/repos/moi-pary72/moi-pary/dispatches','POST']);
 });
-test('source errors never dispatch',async()=>{
+test('recent source error does not dispatch',async()=>{
   const r=await fixture(status('2026-11-17T10:00:00Z',['Yandex source unavailable']),recent('2026-11-17T08:00:00Z'));
-  assert.equal(r.result,'source-error');assert.equal(r.calls.length,1);
+  assert.equal(r.result,'source-error-cooldown');assert.equal(r.calls.length,1);
+});
+test('stale source error can recover after four hours, without bypassing validation',async()=>{
+  const r=await fixture(status('2026-11-17T07:59:00Z',['Yandex source unavailable']),recent('2026-11-17T07:59:00Z'));
+  assert.equal(r.result,'github-dispatch-accepted-not-published');assert.equal(r.calls.length,3);
+  assert.deepEqual(r.calls[2].slice(1),['/repos/moi-pary72/moi-pary/dispatches','POST']);
+});
+test('stale source error with a recent workflow does not retry',async()=>{
+  const r=await fixture(status('2026-11-17T07:00:00Z',['Yandex source unavailable']),recent('2026-11-17T09:30:00Z'));
+  assert.equal(r.result,'github-run-cooldown');assert.equal(r.calls.length,2);
+});
+test('stale source error with running workflow never duplicates',async()=>{
+  const r=await fixture(status('2026-11-17T06:00:00Z',['Yandex source unavailable']),recent('2026-11-17T06:00:00Z','in_progress'));
+  assert.equal(r.result,'github-run-active');assert.equal(r.calls.length,2);
 });
 test('missing secret prevents dispatch',async()=>{
   await assert.rejects(()=>fixture(status('2026-11-17T10:00:00Z'),recent('2026-11-17T08:00:00Z'),{secret:false}),/Missing GITHUB_TOKEN/);
