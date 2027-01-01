@@ -6,6 +6,18 @@
 [публичный Яндекс Диск](https://disk.yandex.ru/d/Xc08g8WbTavdHQ).
 Сайт показывает текущую и следующую недели в часовом поясе Тюмени (UTC+5).
 
+## English overview
+
+[Moi Pary 72](https://moi-pary72.github.io/moi-pary/) is a mobile-friendly timetable viewer for students in Tyumen. It currently covers one technical college. Students can select their group and check classes for this week and next week in local time (UTC+5).
+
+A Python importer reads the college’s published Excel files. It checks dates, groups and lesson times before publishing JSON to GitHub Pages. If an update fails validation, the site keeps the last verified schedule and reports the status separately. GitHub Actions runs the scheduled checks. See the [sync script](scripts/sync.py), [tests](tests/) and [workflow](.github/workflows/sync.yml).
+
+## Лицензия / License
+
+[MIT](LICENSE) распространяется на оригинальный программный код проекта и сопроводительную документацию. Лицензия не распространяется на расписания учебных заведений, исходные файлы XLS, включая тестовые копии в `tests/fixtures/`, извлечённые данные расписаний в `data/` и другие сторонние материалы. Права на эти материалы остаются у их правообладателей.
+
+The [MIT License](LICENSE) covers the project's original source code and accompanying documentation. It excludes institutional timetables, source spreadsheets (including XLS test fixtures), extracted timetable data and other third-party materials. Their respective owners retain their rights.
+
 ## Проверки и обновление
 
 ```sh
