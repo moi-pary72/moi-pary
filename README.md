@@ -117,3 +117,5 @@ Excel из корня сначала проверяется по реальны�
 (настроен в Actions). Для проверки опубликованного интерфейса:
 `python docs/check_site.py https://moi-pary72.github.io/moi-pary/`.
 Подробности аудита: [docs/diagnostics-2026-11-15.md](docs/diagnostics-2026-11-15.md).
+
+[Разработчикам · закрытый тест Яндекс Облака и продолжение из нового чата](pilot/README.md)
