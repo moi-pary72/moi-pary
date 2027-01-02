@@ -56,6 +56,12 @@ class Control(unittest.TestCase):
         self.responses[1] = HTTPError('secret', 401, 'secret', {}, None)
         self.run_check(1, 2)
 
+    def test_view(self):
+        self.env['MP_TASK']='deploy-view'
+        self.responses.append({'view':'verified'})
+        send=self.run_check(0,6)
+        self.assertEqual(send.call_args.kwargs['data'],b'{"task":"tyumen-view"}')
+
     def test_dated(self):
         day=dict(date='2026-12-25',groups=[62,35],lessons=[190,129])
         self.env['MP_TASK']='deploy-dated'
@@ -65,7 +71,7 @@ class Control(unittest.TestCase):
         self.run_check(1,6)
 
     def test_commands(self):
-        for action in ('probe', 'deploy-probe'):
+        for action in ('probe', 'deploy-probe','deploy-view','deploy-dated'):
             self.assertEqual(control.command('{"action":"%s","request":"test-0001"}' % action), action)
         for raw in ('{}','{"action":"import","request":"test-0001"}',
                     '{"action":"probe","request":"test-0001","url":"other"}'):

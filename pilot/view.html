@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Мои пары · Тюмень</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fb;color:#142744;font:15px/1.4 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:0 16px 38px}header,.bar,article,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:63px}strong{font-size:22px;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+small,.meta{color:#566a86;font-size:13px}svg{display:block}button,select{cursor:pointer;font:inherit;color:inherit;border:0;border-radius:12px;background:white;min-height:44px}
+.hero{background:linear-gradient(115deg,#113a89,#1766cc);color:white;border-radius:22px;padding:20px;position:relative;overflow:hidden}
+.hero svg{position:absolute;right:-4px;bottom:46px;width:36%;max-width:245px;opacity:.62;pointer-events:none}
+.hero label,.hero .bar{position:relative}select{font-weight:650;max-width:100%;padding:0 7px}
+.hero select{color:white;background:transparent;padding:0;margin-left:-3px;font-size:19px;max-width:75%}option{color:#142744;background:white}
+.hero small{display:block;color:#dcecff;width:68%;min-height:40px}
+.picks{display:grid;grid-template-columns:42% 1fr;gap:9px;position:relative;margin-top:14px}
+label{min-width:0;font-size:12px;display:block;color:#dbeaff}label select{display:block;width:100%;margin-top:5px}
+.hero label select{background:#fff;color:#132b52;padding:0 8px;max-width:100%;margin-left:0;font-size:15px}
+.bar button{background:#ffffff24;color:white;min-width:44px;font-size:23px}
+.line{margin:20px 0 12px}h1{font-size:20px;letter-spacing:-.5px;margin:0}#today{color:#1356ac;padding:0 13px;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}nav button{padding:7px 0;font-size:12px;color:#516987}
+nav b{display:block;font-size:17px}nav [aria-pressed=true]{color:white;background:#165ac3}
+#note{margin:14px 0;color:#7a4914;background:#fff2d6;padding:11px 13px;border-radius:13px;font-size:13px}
+article{background:white;border-radius:15px;margin-bottom:8px;min-height:80px;padding:14px 12px;box-shadow:0 2px 6px #19345205}
+time{font-size:16px;flex-shrink:0;min-width:55px;font-weight:700;line-height:1.55}time small{display:block;font-weight:450}
+section{flex:1;min-width:0;border-left:3px solid #679bfb;padding-left:12px;overflow-wrap:anywhere}
+article:nth-child(even) section{border-color:#2bb6a0}section b{display:block;font-size:15px}
+aside{background:#edf4ff;padding:6px 9px;border-radius:9px;color:#164e98;font-weight:680;max-width:32%;overflow-wrap:anywhere;text-align:center}
+aside small{display:block;font-size:11px}footer{margin-top:22px;line-height:1.9}a{color:#1356ac}
+#hint{font-size:13px;margin:9px 0;color:#345785}#archive{padding:0 12px;background:#165ac3;color:#fff}
+#empty{padding:22px 14px;text-align:center;background:white;border-radius:16px}#empty p{font-size:14px;margin:6px auto 16px;color:#566a86}
+[hidden]{display:none!important}@media(max-width:390px){main{padding:0 10px 24px}.hero{padding:14px}article{gap:7px;padding:11px 9px}section{padding-left:8px}section b{font-size:14px}.hero label select{font-size:14px;padding:0 4px}h1{font-size:17px}aside{font-size:14px}}
+</style>
+<main>
+<header><strong><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#155bc5"/><path d="M8 11Q14 10 20 14Q26 10 32 11V28Q26 27 20 31Q14 27 8 28Z" fill="white"/><path d="M20 14V30" stroke="#155bc5" stroke-width="2"/></svg>Мои пары</strong><small>Тюмень · Тест</small></header>
+<div class="hero">
+<svg viewBox="0 0 200 138" fill="none" stroke="#bceaff" stroke-width="1.3"><path d="M5 118H200M48 54L120 17L192 54H48V61H192V54M65 49L120 23L175 49ZM48 107H192V113H48ZM120 17V1L142 6L120 11M5 73H47M6 80H47M193 75H200"/><circle cx="120" cy="38" r="6"/><path id="col" d="M56 61V66H70V61M58 66V102H68V66M56 107V102H70V107M63 66V102"/><use href="#col" x="23"/><use href="#col" x="46"/><use href="#col" x="69"/><use href="#col" x="92"/><use href="#col" x="115"/></svg>
+<div class="bar"><select id="school" aria-label="Техникум"><option value="ttipks">ТТИПКС</option><option value="tci">ТТСИ и ГХ</option></select><button id="pin" aria-label="Запомнить группу" title="Запомнить группу">☆</button></div>
+<small id="full"></small>
+<div class="picks"><label><span id="kind"></span><select id="dep"></select></label><label>Группа<select id="group"></select></label></div>
+</div>
+<div id="hint" role="status"></div>
+<div class="line"><h1 id="month"></h1><button id="today">Сегодня</button></div>
+<nav id="week" aria-label="Дни недели"></nav>
+<div id="note"></div>
+<div id="list"></div>
+<div id="empty" hidden><b id="why"></b><p id="detail"></p><button id="archive"></button></div>
+<footer class="meta"><a id="origin" rel="noreferrer">Источник расписания ↗</a><br><span id="stamp"></span><br>Закрытый снимок · без автообновления</footer>
+</main>
+<script type="application/json" id="data">__DAYS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent),
+school=$('school'),dep=$('dep'),group=$('group'), key='tyumen-view-1',
+iso=d=>d.toISOString().slice(0,10), now=iso(new Date(Date.now()+18000000)),
+date=s=>new Date(s+'T12:00Z'), fmt=(s,o)=>date(s).toLocaleDateString('ru-RU',{timeZone:'UTC',...o}),
+long=s=>fmt(s,{day:'numeric',month:'long',year:'numeric'}), add=(s,i)=>iso(new Date(+date(s)+i*86400000));
+let day=now, saved='';
+try{saved=localStorage.getItem(key)||''}catch{}
+let old='';
+try{
+ const d=localStorage.getItem('moi-pary-dept'),g=localStorage.getItem('moi-pary-last-'+d);
+ if(d&&g)old=new URLSearchParams({school:'ttipks',d,g}).toString()
+}catch{}
+const params=new URLSearchParams(location.hash.slice(1)||location.search||saved||old);
+school.value=params.get('school')==='tci'?'tci':'ttipks';
+const days=()=>data[school.value].days, deptList=()=>Object.values(days()).flatMap(d=>Object.keys(d)),
+groups=()=>[...new Set(Object.values(days()).flatMap(d=>Object.keys(d[dep.value]||{})))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true})),
+pick=(el,items,value)=>{el.replaceChildren(...items.map(x=>new Option(x,x)));if(items.includes(value))el.value=value},
+locationKey=()=>new URLSearchParams({school:school.value,d:dep.value,g:group.value}).toString(),
+rows=s=>days()[s]?.[dep.value]?.[group.value],
+latest=()=>Object.keys(days()).sort().reverse().find(s=>rows(s)?.length),
+node=(tag,text)=>{let n=document.createElement(tag);n.textContent=text;return n};
+function setup(d,g){
+ const first=school.value==='ttipks';
+ $('kind').textContent=first?'Отделение':'Корпус';
+ $('full').textContent=first?'Тюменский техникум индустрии питания, коммерции и сервиса':'Тюменский техникум строительной индустрии и городского хозяйства';
+ $('origin').href=first?'https://mck72.ru/learners/information-on-learning-process/training-schedules/':'https://tci72.ru/students/schedule/';
+ pick(dep,[...new Set(deptList())],d);
+ pick(group,groups(),g);
+ day=now;render();if((d&&dep.value!==d)||(g&&group.value!==g))$('hint').textContent='Группа не найдена в снимке. Выберите свою группу.'
+}
+function render(){
+ const first=school.value==='ttipks', chosen=locationKey(), pinned=saved===chosen;
+ $('pin').textContent=pinned?'★':'☆';$('pin').setAttribute('aria-pressed',String(pinned));
+ $('hint').textContent=pinned?'Ваша группа сохранена на этом устройстве':'☆  Запомнить группу на этом устройстве';
+ try{history.replaceState(null,'','#'+chosen)}catch{}
+ $('month').textContent=long(day);
+ const mon=add(day,-((date(day).getUTCDay()+6)%7));
+ $('week').replaceChildren();
+ for(let i=0;i<7;i++){
+  const s=add(mon,i), b=node('button',['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]);
+  b.append(node('b',Number(s.slice(-2))));b.setAttribute('aria-label',long(s));b.setAttribute('aria-pressed',String(day===s));
+  b.onclick=()=>{day=s;render()};$('week').append(b)
+ }
+ const lessons=rows(day)||[], last=latest();
+ $('note').textContent=[day<now?'Архив за '+long(day):'',!first?'Только замены. Время звонков уточните в техникуме.':''].filter(Boolean).join(' · ');
+ $('note').hidden=!$('note').textContent;
+ $('empty').hidden=!!lessons.length;
+ $('why').textContent=rows(day)?'В файле нет записей на этот день':'Расписания на эту дату пока нет';
+ $('detail').textContent='Проверьте источник перед поездкой.';
+ $('archive').hidden=!last;
+ if(last)$('archive').textContent='Показать записи за '+long(last);
+ $('archive').onclick=()=>{day=last;render()};
+ $('list').replaceChildren();
+ for(const l of lessons){
+  const n=node('article',''),t=l.time?.split('–'),clock=node('time',t?t[0]:'№ '+l.number),body=node('section','');
+  if(t)clock.append(node('small',t[1]));
+  body.append(node('small',l.number?l.number+'-я пара':'Занятие'),node('b',l.subject));
+  n.append(clock,body);
+  if(l.room){const room=node('aside',l.room);room.prepend(node('small','Каб.'));n.append(room)}
+  $('list').append(n)
+ }
+ $('stamp').textContent='Проверено '+new Date(data[school.value].checked).toLocaleString('ru-RU',{timeZone:'Asia/Yekaterinburg',dateStyle:'short',timeStyle:'short'})+' · Тюмень'
+}
+school.onchange=()=>setup();dep.onchange=()=>{pick(group,groups());day=now;render()};group.onchange=()=>{day=now;render()};
+$('today').onclick=()=>{day=now;render()};
+$('pin').onclick=()=>{try{let v=saved===locationKey()?'':locationKey();localStorage.setItem(key,v);saved=v;render()}catch{$('hint').textContent='Браузер не разрешил сохранение'}};
+setup(params.get('d')||(school.value==='ttipks'?'ИКиМ':''),params.get('g')||(school.value==='ttipks'?'ДПИ-26-9-1':''));
+</script></html>

@@ -50,6 +50,9 @@ def handler(event, context):
     token = context.token['access_token']
     def store(key, body=None):
         return exchange(token,key,body)
+    if event == {'task':'tyumen-view'} and os.getenv('MP_IMPORT') == 'off':
+        import view
+        return view.create(store)
     if event == {'task':'tyumen-dated'} and os.getenv('MP_IMPORT') == 'off':
         import tyumen
         return {'dated':tyumen.refresh(store)}
