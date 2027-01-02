@@ -76,10 +76,10 @@ class WeekRolloverTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'не совпадают'):
                 sync.download('ИКиМ',dt.date(2026,11,9),self.docs[0],'/old','old')
 
-    def test_latest_official_root_has_real_rooms_and_changed_times(self):
+    def test_root_revision_has_rooms_and_changed_times(self):
         from pathlib import Path
         import seed_builder
-        fixture=Path(__file__).parent/'fixtures/ikim-2026-11-16-root-20261115.xls'
+        fixture=fixtures.ROOT_FIXTURE
         parsed=seed_builder.parse_xls(fixture)
         sync.validate_schedule(parsed,WEEK)
         lessons=parsed['groups'][GROUP]['days']['Понедельник']
