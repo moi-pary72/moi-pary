@@ -9,7 +9,8 @@ def build(dest):
     for name in ('sync.py','seed_builder.py','xls_biff.py','academic_weeks.json'):
         shutil.copyfile(root/'scripts'/name, dest/name)
     shutil.copyfile(root/'pilot'/'handler.py', dest/'handler.py')
-    (dest/'requirements.txt').write_text('xlrd==2.0.1\n')
+    shutil.copyfile(root/'pilot'/'tyumen.py', dest/'tyumen.py')
+    (dest/'requirements.txt').write_text('xlrd==2.0.1\nopenpyxl==3.1.5\ndefusedxml==0.7.1\n')
     html = (root/'index.html').read_text()
     html = '\n'.join(line for line in html.splitlines() if 'Cloudflare Web Analytics' not in line)
     html = html.replace('Мои пары 72', 'Мои пары').replace('Мои пары <b>72</b>', 'Мои пары')

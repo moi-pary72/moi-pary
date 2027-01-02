@@ -56,6 +56,14 @@ class Control(unittest.TestCase):
         self.responses[1] = HTTPError('secret', 401, 'secret', {}, None)
         self.run_check(1, 2)
 
+    def test_dated(self):
+        day=dict(date='2026-12-25',groups=[62,35],lessons=[190,129])
+        self.env['MP_TASK']='deploy-dated'
+        self.responses.append({'dated':{'tci':[day],'ttipks':[dict(day,groups=[1]*4,lessons=[2]*4)]}})
+        self.run_check(0,6)
+        self.responses[-1]['dated']['tci']='secret'
+        self.run_check(1,6)
+
     def test_commands(self):
         for action in ('probe', 'deploy-probe'):
             self.assertEqual(control.command('{"action":"%s","request":"test-0001"}' % action), action)

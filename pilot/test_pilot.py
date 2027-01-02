@@ -12,7 +12,7 @@ ctx=Mock(token={'access_token':'test'})
 
 class Pilot(unittest.TestCase):
     def test_bundle(self):
-        self.assertEqual({p.name for p in out.iterdir()},set('handler.py sync.py seed_builder.py xls_biff.py academic_weeks.json requirements.txt index.html'.split()))
+        self.assertEqual({p.name for p in out.iterdir()},set('handler.py tyumen.py sync.py seed_builder.py xls_biff.py academic_weeks.json requirements.txt index.html'.split()))
         self.assertNotIn('cloudflareinsights',(out/'index.html').read_text())
     def test_storage_methods(self):
         with patch.dict(os.environ,MP_BUCKET='mp-tyumen-test-demo',MP_IMPORT='off'),patch.object(h,'urlopen') as send:
@@ -52,5 +52,44 @@ class Pilot(unittest.TestCase):
             with patch.object(h.sync,'sync',return_value=1),self.assertRaises(RuntimeError):
                 h.handler({},ctx)
             self.assertEqual(prior,db)
+
+    def test_dated(self):
+        import tyumen as t
+        import io,openpyxl
+        book=openpyxl.Workbook()
+        s=book.active
+        s['A2']='на 25 декабря 2026 пятница (над чертой)'
+        s['B4']='Группа'
+        s['C4']='1 пара'
+        s['D4']='2 пара'
+        s['B5']='ТЕСТ-26-9-1'
+        s['C5']='История'
+        s['C6']='Иванов И.И.'
+        s['C7']='102'
+        buf=io.BytesIO()
+        book.save(buf)
+        date,_,g=t.parse(buf.getvalue())
+        self.assertEqual(date,'2026-12-25')
+        self.assertNotIn('Иванов',str(g))
+        for value in ('Иванов И.И.', 'История Иванов', 'Петрова'):
+            with self.assertRaises(ValueError):
+                t.lesson(1,value,'102')
+            with self.assertRaises(ValueError):
+                t.lesson(1,'История',value)
+
+    def test_archive(self):
+        import tyumen as t
+        db={}
+        def store(key,body=None):
+            if body is not None:db[key]=body
+            return db.get(key)
+        days={'2026-12-25':{'test':{'Т-26-9-1':[t.lesson(1,'История','102')]}}}
+        self.assertNotIn('teacher',str(days))
+        self.assertNotIn('source_meta',str(days))
+        t.snapshot(store,'ttipks',lambda: days)
+        before=db.copy()
+        with self.assertRaises(ValueError):
+            t.snapshot(store,'ttipks',lambda:{'2000-01-01':{}})
+        self.assertEqual(before,db)
 
 if __name__=="__main__":unittest.main()
