@@ -16,6 +16,7 @@ def exchange(token, key, body=None):
         raise ValueError('test bucket required')
     kind = 'text/html' if key.endswith('.html') else 'application/json'
     req = Request('https://storage.yandexcloud.net/'+bucket+'/'+key, data=body,
+                  method='GET' if body is None else 'PUT',
                   headers={'Authorization':'Bearer '+token,'Content-Type':kind+'; charset=utf-8',
                            'Cache-Control':'private, no-store'})
     try:

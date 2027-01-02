@@ -14,6 +14,15 @@ class Pilot(unittest.TestCase):
     def test_bundle(self):
         self.assertEqual({p.name for p in out.iterdir()},set('handler.py sync.py seed_builder.py xls_biff.py academic_weeks.json requirements.txt index.html'.split()))
         self.assertNotIn('cloudflareinsights',(out/'index.html').read_text())
+    def test_storage_methods(self):
+        with patch.dict(os.environ,MP_BUCKET='mp-tyumen-test-demo',MP_IMPORT='off'),patch.object(h,'urlopen') as send:
+            send.return_value.__enter__.return_value.read.return_value=b'{"ok":true}'
+            self.assertEqual(h.handler({},ctx),{'storage':'verified','import':False})
+            requests=[call.args[0] for call in send.call_args_list]
+            self.assertEqual([r.get_method() for r in requests],['PUT','GET'])
+            self.assertEqual(requests[0].full_url,requests[1].full_url)
+            self.assertEqual(requests[0].data,b'{"ok":true}')
+            self.assertIsNone(requests[1].data)
     def test_probe(self):
         db={}
         def fake(token,key,body=None):
