@@ -23,17 +23,35 @@ def request(url, token=None, data=None, kind='application/json'):
     if token:
         headers['Authorization'] = 'Bearer ' + token
     req = Request(url, data=data, headers=headers)
-    with build_opener(NoRedirect).open(req, timeout=35) as res:
+    with build_opener(NoRedirect).open(req, timeout=135) as res:
         return json.load(res)
 
 
 def command(raw):
     obj = json.loads(raw)
-    if (set(obj) != {'action', 'request'} or obj['action'] not in ('probe', 'deploy-probe')
+    if (set(obj) != {'action', 'request'} or obj['action'] not in ('probe', 'deploy-probe', 'deploy-dated')
             or not re.fullmatch('[a-z0-9-]{8,48}', obj['request'])):
         raise ValueError('invalid command')
     return obj['action']
 
+
+def report(data):
+    ok = True
+    for name in ('tci','ttipks'):
+        rows = data.get(name)
+        if not isinstance(rows,list) or not 1 <= len(rows) <= 12:
+            reason = rows if rows in ('roster','loss','different dates','xls','subject','room','group','readback','stale','date header','no dates','lost groups','lost lessons','layout') else 'failed'
+            print('DATED_ERROR', name, reason)
+            ok = False
+            continue
+        for row in rows:
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',row['date']):
+                raise ValueError()
+            for field in ('groups','lessons'):
+                if len(row[field]) != (2 if name=='tci' else 4) or not all(type(v) is int and 0<=v<10000 for v in row[field]):
+                    raise ValueError()
+            print('DATED_OK', name, row['date'], 'groups', *row['groups'], 'lessons', *row['lessons'])
+    return ok
 
 def check(env, send=request):
     stage = 'oidc'
@@ -71,6 +89,13 @@ def check(env, send=request):
         stage = 'readback'
         if reply.get('storage') != 'verified' or reply.get('import') is not False:
             raise ValueError()
+        if env.get('MP_TASK') == 'deploy-dated':
+            stage = 'dated'
+            reply = send('https://functions.yandexcloud.net/' + fid + '?integration=raw', token, data=b'{"task":"tyumen-dated"}')
+            if not report(reply['dated']):
+                return 1
+            print('DATED_VERIFIED')
+            return 0
     except Exception as exc:
         status = str(exc.code) if isinstance(exc, HTTPError) else 'check'
         print(f'PILOT_FAILED stage={stage} status={status}')
