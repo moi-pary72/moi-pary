@@ -1,0 +1,35 @@
+name: Tyumen private storage probe
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.MP_PILOT_READY == 'yes'
+    environment: tyumen-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 pilot/build.py tyumen_dist
+      - uses: yc-actions/yc-sls-function@69db7ed03bdb0b8f9be48f43f68746ee135d649d
+        with:
+          yc-sa-id: ${{ vars.MP_DEPLOY_SA }}
+          folder-id: ${{ vars.MP_TEST_FOLDER }}
+          service-account: ${{ vars.MP_RUNTIME_SA }}
+          function-name: mp-tyumen-test
+          runtime: python312
+          entrypoint: handler.handler
+          memory: 256Mb
+          execution-timeout: '120'
+          logs-disabled: 'true'
+          environment: |
+            MP_BUCKET=${{ vars.MP_TEST_BUCKET }}
+            MP_IMPORT=off
+          source-root: tyumen_dist
+          include: |
+            **/*.py
+            academic_weeks.json
+            index.html
+            requirements.txt
