@@ -1,0 +1,237 @@
+{
+  "cities": {
+    "tyumen": "Тюмень",
+    "tobolsk": "Тобольск",
+    "ishim": "Ишим",
+    "yalutorovsk": "Ялуторовск",
+    "zavodoukovsk": "Заводоуковск",
+    "golyshmanovo": "Голышманово"
+  },
+  "items": [
+    {
+      "city": "tyumen",
+      "name": "Тюменский техникум индустрии питания, коммерции и сервиса",
+      "key": "ttipks",
+      "alias": "ТТИПКС",
+      "aliases": [
+        "питание",
+        "общепит",
+        "мцк72",
+        "ttipks"
+      ],
+      "type": "spo",
+      "feed": "ttipks"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский техникум строительной индустрии и городского хозяйства",
+      "key": "ttsigih",
+      "alias": "ТТСИ и ГХ",
+      "aliases": [
+        "строительный",
+        "строяк",
+        "ттсигх",
+        "энергетиков",
+        "игримская",
+        "tci"
+      ],
+      "type": "spo",
+      "feed": "tci"
+    },
+    {
+      "city": "ishim",
+      "name": "Ишимский многопрофильный техникум",
+      "key": "imt",
+      "alias": "ИМТ",
+      "aliases": [
+        "ishim",
+        "Ишим"
+      ],
+      "source": "https://imt-ishim.ru/students/schedule/",
+      "archive": "корпус 1",
+      "type": "spo"
+    },
+    {
+      "city": "tyumen",
+      "key": "tutor",
+      "alias": "Тьютория",
+      "name": "Колледж «Тьютория»",
+      "aliases": [
+        "тьютория",
+        "tutoriya"
+      ],
+      "source": "https://tym.tutoriya.ru/publikacii/studentam/raspisanie.html",
+      "archive": "ноябрь 2026",
+      "type": "spo"
+    },
+    {
+      "city": "yalutorovsk",
+      "name": "Агротехнологический колледж",
+      "key": "yal",
+      "alias": "АТК",
+      "source": "https://yalagrokoll.ru/studentu/raspisanie-zanyatij/",
+      "type": "spo"
+    },
+    {
+      "city": "zavodoukovsk",
+      "key": "zav-atk",
+      "alias": "АТК",
+      "name": "Агротехнологический колледж · Заводоуковское отделение",
+      "source": "https://yalagrokoll.ru/studentu/raspisanie-zanyatij/",
+      "type": "spo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский колледж производственных и социальных технологий",
+      "key": "tkpst",
+      "alias": "ТКПСТ",
+      "source": "https://tkpst.ru/students/raspisanie-zanyatiy/",
+      "type": "spo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский колледж транспортных технологий и сервиса",
+      "key": "tktts",
+      "source": "https://rasp.tktts.ru/",
+      "alias": "ТКТТС",
+      "type": "spo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский медицинский колледж",
+      "key": "tmk",
+      "alias": "ТМК",
+      "source": "https://goutmk.ru/studentam/online-raspisanie-2-0",
+      "type": "spo"
+    },
+    {
+      "city": "tobolsk",
+      "name": "Тобольский медицинский колледж имени Володи Солдатова",
+      "key": "tmk-t",
+      "alias": "ТМК Солдатова",
+      "source": "https://tobmk.ru/студенту/расписание/",
+      "type": "spo"
+    },
+    {
+      "city": "tobolsk",
+      "name": "Тобольский многопрофильный техникум",
+      "key": "tmt",
+      "alias": "ТМТ",
+      "source": "https://tmt-tobolsk.ru/students/schedule",
+      "type": "spo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский нефтепроводный профессиональный колледж",
+      "key": "tnpk",
+      "alias": "ТНПК",
+      "source": "https://xn--j1afgk.xn--p1ai/obuchayushchimsya-spo/raspisanie-spo.php",
+      "type": "spo"
+    },
+    {
+      "city": "golyshmanovo",
+      "name": "Голышмановский агропедагогический колледж",
+      "key": "gap",
+      "alias": "ГАПК",
+      "type": "spo"
+    },
+    {
+      "city": "ishim",
+      "name": "Ишимский медицинский колледж",
+      "key": "imk",
+      "alias": "ИМК",
+      "type": "spo"
+    },
+    {
+      "city": "ishim",
+      "key": "ipi",
+      "alias": "ИПИ ТюмГУ",
+      "name": "Ишимский педагогический институт им. П. П. Ершова · филиал ТюмГУ",
+      "site": "https://ishim.utmn.ru/",
+      "type": "vo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Колледж цифровых и педагогических технологий",
+      "key": "kcp",
+      "alias": "КЦПТ",
+      "type": "spo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Многопрофильный технологический колледж",
+      "key": "mtk",
+      "alias": "МТК",
+      "type": "spo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский государственный институт культуры",
+      "key": "tgik",
+      "alias": "ТГИК",
+      "type": "vo"
+    },
+    {
+      "city": "tobolsk",
+      "name": "Тобольский индустриальный институт · филиал ТИУ",
+      "key": "tii",
+      "alias": "ТИИ ТИУ",
+      "type": "vo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский индустриальный университет",
+      "key": "tiu",
+      "alias": "ТИУ",
+      "type": "vo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский колледж экономики, управления и права",
+      "key": "tkeup",
+      "alias": "ТКЭУП",
+      "type": "spo"
+    },
+    {
+      "city": "tobolsk",
+      "name": "Тобольский педагогический институт им. Д. И. Менделеева · филиал ТюмГУ",
+      "key": "tpi",
+      "alias": "ТПИ",
+      "type": "vo"
+    },
+    {
+      "city": "tobolsk",
+      "name": "Тобольский рыбопромышленный техникум · филиал Дальрыбвтуза",
+      "key": "trt",
+      "alias": "ТРТ",
+      "type": "spo"
+    },
+    {
+      "city": "tyumen",
+      "name": "Тюменский государственный медицинский университет",
+      "key": "tmgmu",
+      "alias": "ТюмГМУ",
+      "type": "vo"
+    },
+    {
+      "city": "tyumen",
+      "key": "utmn",
+      "alias": "ТюмГУ",
+      "name": "Тюменский государственный университет",
+      "site": "https://www.utmn.ru/",
+      "aliases": [
+        "тюмгу",
+        "utmn",
+        "ГАУ Северного Зауралья"
+      ],
+      "type": "vo"
+    },
+    {
+      "city": "yalutorovsk",
+      "name": "Тюменский медицинский колледж · Ялуторовский филиал",
+      "key": "yalmed",
+      "alias": "Ялуторовский филиал ТМК",
+      "type": "spo"
+    }
+  ]
+}

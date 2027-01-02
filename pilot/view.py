@@ -5,6 +5,8 @@ from pathlib import Path
 
 def render(data):
     template = Path(__file__).with_name('view.html').read_text(encoding='utf-8')
+    directory = Path(__file__).with_name("directory.json").read_text(encoding="utf-8")
+    template = template.replace("__DIRECTORY__",directory.replace("<",r"\u003c"))
     for key in ('tci', 'ttipks'):
         if not data[key]['days'] or not data[key]['checked']:
             raise ValueError('incomplete')

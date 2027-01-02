@@ -12,7 +12,7 @@ ctx=Mock(token={'access_token':'test'})
 
 class Pilot(unittest.TestCase):
     def test_bundle(self):
-        self.assertEqual({p.name for p in out.iterdir()},set('view.html view.py handler.py tyumen.py sync.py seed_builder.py xls_biff.py academic_weeks.json requirements.txt index.html'.split()))
+        self.assertEqual({p.name for p in out.iterdir()},set('directory.json view.html view.py handler.py tyumen.py sync.py seed_builder.py xls_biff.py academic_weeks.json requirements.txt index.html'.split()))
         self.assertNotIn('cloudflareinsights',(out/'index.html').read_text())
     def test_storage_methods(self):
         with patch.dict(os.environ,MP_BUCKET='mp-tyumen-test-demo',MP_IMPORT='off'),patch.object(h,'urlopen') as send:
@@ -77,6 +77,18 @@ class Pilot(unittest.TestCase):
             with self.assertRaises(ValueError):
                 t.lesson(1,'История',value)
 
+    def test_directory(self):
+        catalog=json.loads((out/'directory.json').read_text())
+        items=catalog['items']
+        self.assertEqual(len(items),len({x['key'] for x in items}))
+        self.assertEqual({x['city'] for x in items},set(catalog['cities']))
+        self.assertEqual({x['type'] for x in items},{'spo','vo'})
+        self.assertEqual({x['feed'] for x in items if x.get('feed')},{'ttipks','tci'})
+        for x in items:
+            self.assertRegex(x['key'],r'^[a-z0-9-]+$')
+            for k in ('site','source'):
+                if k in x:self.assertTrue(x[k].startswith('https://'))
+
     def test_view(self):
         import view
         obj={'days':{'2026-12-25':{'demo':'</script><script>unexpected'}},'checked':'2027-01-02'}
@@ -85,6 +97,7 @@ class Pilot(unittest.TestCase):
             if body is not None:db[key]=body
             return db.get(key)
         self.assertEqual(view.create(store),{'view':'verified'})
+        self.assertNotIn(b'__DIRECTORY__',db['tyumen/view.html'])
         self.assertNotIn(b'__DAYS__',db['tyumen/view.html'])
         self.assertNotIn(b'<script>unexpected',db['tyumen/view.html'])
         with self.assertRaises(ValueError):
