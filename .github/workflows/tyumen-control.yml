@@ -23,9 +23,9 @@ jobs:
           persist-credentials: false
       - id: plan
         run: python3 -I pilot/control.py plan
-      - if: steps.plan.outputs.action == 'deploy-probe' || steps.plan.outputs.action == 'deploy-dated'
+      - if: startsWith(steps.plan.outputs.action, 'deploy-')
         run: python3 -I pilot/build.py tyumen_dist
-      - if: steps.plan.outputs.action == 'deploy-probe' || steps.plan.outputs.action == 'deploy-dated'
+      - if: startsWith(steps.plan.outputs.action, 'deploy-')
         uses: yc-actions/yc-sls-function@69db7ed03bdb0b8f9be48f43f68746ee135d649d
         with:
           yc-sa-id: ${{ vars.MP_DEPLOY_SA }}
@@ -45,6 +45,7 @@ jobs:
             **/*.py
             academic_weeks.json
             index.html
+            view.html
             requirements.txt
       - name: Verify private object and disabled import
         env:

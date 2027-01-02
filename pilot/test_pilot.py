@@ -12,7 +12,7 @@ ctx=Mock(token={'access_token':'test'})
 
 class Pilot(unittest.TestCase):
     def test_bundle(self):
-        self.assertEqual({p.name for p in out.iterdir()},set('handler.py tyumen.py sync.py seed_builder.py xls_biff.py academic_weeks.json requirements.txt index.html'.split()))
+        self.assertEqual({p.name for p in out.iterdir()},set('view.html view.py handler.py tyumen.py sync.py seed_builder.py xls_biff.py academic_weeks.json requirements.txt index.html'.split()))
         self.assertNotIn('cloudflareinsights',(out/'index.html').read_text())
     def test_storage_methods(self):
         with patch.dict(os.environ,MP_BUCKET='mp-tyumen-test-demo',MP_IMPORT='off'),patch.object(h,'urlopen') as send:
@@ -76,6 +76,19 @@ class Pilot(unittest.TestCase):
                 t.lesson(1,value,'102')
             with self.assertRaises(ValueError):
                 t.lesson(1,'История',value)
+
+    def test_view(self):
+        import view
+        obj={'days':{'2026-12-25':{'demo':'</script><script>unexpected'}},'checked':'2027-01-02'}
+        db={f'tyumen/{k}.json':json.dumps(obj).encode() for k in ('tci','ttipks')}
+        def store(key,body=None):
+            if body is not None:db[key]=body
+            return db.get(key)
+        self.assertEqual(view.create(store),{'view':'verified'})
+        self.assertNotIn(b'__DAYS__',db['tyumen/view.html'])
+        self.assertNotIn(b'<script>unexpected',db['tyumen/view.html'])
+        with self.assertRaises(ValueError):
+            view.create(lambda key, body=None: None if key.endswith('.html') else db[key])
 
     def test_archive(self):
         import tyumen as t

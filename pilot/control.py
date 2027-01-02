@@ -29,7 +29,7 @@ def request(url, token=None, data=None, kind='application/json'):
 
 def command(raw):
     obj = json.loads(raw)
-    if (set(obj) != {'action', 'request'} or obj['action'] not in ('probe', 'deploy-probe', 'deploy-dated')
+    if (set(obj) != {'action', 'request'} or obj['action'] not in ('probe', 'deploy-probe', 'deploy-dated', 'deploy-view')
             or not re.fullmatch('[a-z0-9-]{8,48}', obj['request'])):
         raise ValueError('invalid command')
     return obj['action']
@@ -89,6 +89,13 @@ def check(env, send=request):
         stage = 'readback'
         if reply.get('storage') != 'verified' or reply.get('import') is not False:
             raise ValueError()
+        if env.get('MP_TASK') == 'deploy-view':
+            stage = 'view'
+            reply = send('https://functions.yandexcloud.net/' + fid + '?integration=raw', token, data=b'{"task":"tyumen-view"}')
+            if reply != {'view':'verified'}:
+                raise ValueError()
+            print('VIEW_VERIFIED')
+            return 0
         if env.get('MP_TASK') == 'deploy-dated':
             stage = 'dated'
             reply = send('https://functions.yandexcloud.net/' + fid + '?integration=raw', token, data=b'{"task":"tyumen-dated"}')
