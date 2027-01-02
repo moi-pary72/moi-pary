@@ -173,6 +173,18 @@ def written_at(value):
     try:return dt.datetime.fromisoformat(value.replace('Z','+00:00'))
     except (ValueError,AttributeError,TypeError):return None
 
+def public_weeks(weeks):
+    # Cover cached files and fallbacks as well as fresh imports.
+    for departments in weeks.values():
+        for schedule in departments.values():
+            for group in schedule.get('groups',{}).values():
+                for day in group.get('days',{}).values():
+                    for lesson in day:
+                        lesson.pop('teacher', None)
+                        if any(re.search(r'[А-ЯЁ][а-яё-]{2,}\s+[А-ЯЁ]\.\s?[А-ЯЁ]\.',str(v)) for v in lesson.values()):
+                            raise ValueError('Проверить структуру полей занятия')
+    return weeks
+
 def atomic_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     # Serialize first: a bad value must not truncate the working file.
@@ -227,7 +239,9 @@ def semantic_weeks(weeks):
 
 def sync(force_download=False):
     now=local_today();keys=[this_monday(now)+dt.timedelta(days=d) for d in (0,7)]
-    previous_data=read_json(OUT);prior=previous_data.get('weeks',{})
+    previous_data=read_json(OUT)
+    import copy
+    prior=public_weeks(copy.deepcopy(previous_data.get('weeks',{})))
     old_status=read_json(STATUS);stamp=iso_now()
     result={'schema':1,'weeks':{},'checks':{}}
     successes=dict(old_status.get('last_successful_checks',{}))
@@ -303,6 +317,7 @@ def sync(force_download=False):
                 if (candidate and this_monday(dt.datetime.strptime(candidate['dates'][0],'%d.%m.%y').date())==week
                         and (candidate.get('file_modified') or '')>(data.get('file_modified') or '')):
                     data=candidate
+                public_weeks({key:{dep:data}})
                 validate_schedule(data,week,previous)
                 result['weeks'][key][dep]=data
                 result['checks'][key][dep]={'ok':True,'state':'confirmed'}

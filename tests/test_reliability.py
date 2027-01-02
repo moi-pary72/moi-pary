@@ -14,9 +14,38 @@ import seed_builder as parser
 import sync
 from xls_biff import xls_book
 
-FIXTURE = Path(__file__).parent / 'fixtures/ikim-2026-11-16.xls'
 WEEK = dt.date(2026, 11, 16)
 GROUP = 'ДПИ-26-9-1'
+import xlwt
+_tmp = tempfile.TemporaryDirectory()
+def workbook(root=False):
+    book = xlwt.Workbook()
+    sheet = book.add_sheet('ДЗ; ДПИ')
+    sheet.write(0,3,GROUP)
+    sheet.write(0,6,'ДПИ-26-9-2')
+    times = ['08:10-09:40','09:50-11:20','11:40-13:10','13:30-15:00','15:20-16:50','17:00-18:30']
+    for i,day in enumerate(sync.DAYS):
+        row = 1+i*6
+        sheet.write(row,0,f'{day} {16+i}.11.26')
+        numbers = [4,5,6] if i==4 else [2,3,4] if i==0 else [1,2,3]
+        if root and not i: numbers=[2,3,None,4]
+        for j,n in enumerate(numbers):
+            sheet.write(row+j,1,n)
+            period=['10:25-11:45','11:55-13:15','13:30-14:15','14:25-15:45'][j] if root and not i else times[n-1]
+            sheet.write(row+j,2,period)
+            sheet.write(row+j,3,('БД.02 История' if j else 'ПД.02 Обществознание') if i==5 else 'БД.05 Математика')
+            sheet.write(row+j,4,'STAFF_SENTINEL')
+            if root and not i:sheet.write(row+j,5,'408/2' if j<2 else '201/2')
+            sheet.write(row+j,6,'История')
+    style=xlwt.easyxf('align: horiz center')
+    for row in (28,29,30):
+        for col in range(18,22):sheet.write(row,col,'',style)
+    path=Path(_tmp.name)/('root.xls' if root else 'week.xls')
+    book.save(str(path))
+    return path
+
+FIXTURE=workbook()
+ROOT_FIXTURE=workbook(True)
 
 
 class ExcelRegressionTests(unittest.TestCase):
@@ -32,12 +61,12 @@ class ExcelRegressionTests(unittest.TestCase):
         for lesson in friday:
             self.assertEqual(lesson['room'], '')
             self.assertEqual(lesson['subject'], 'БД.05 Математика')
-            self.assertEqual(lesson['teacher'], 'Овчинникова В.В.')
+            self.assertNotIn('teacher', lesson)
         saturday = parsed['groups'][GROUP]['days']['Суббота']
         self.assertEqual([x['number'] for x in saturday], [1, 2, 3])
         self.assertEqual([x['time'] for x in saturday], ['08:10–09:40', '09:50–11:20', '11:40–13:10'])
         self.assertEqual([x['subject'] for x in saturday], ['ПД.02 Обществознание', 'БД.02 История', 'БД.02 История'])
-        self.assertEqual([x['teacher'] for x in saturday], ['Маков А.П.', 'Бирюков А.Б.', 'Бирюков А.Б.'])
+        self.assertTrue(all('teacher' not in x for x in saturday))
         self.assertTrue(all(x['room'] == '' for x in saturday))
 
     def test_anomalous_rooms_and_legitimate_labels(self):

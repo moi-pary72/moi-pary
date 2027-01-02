@@ -44,11 +44,10 @@ def parse_xls(raw_path):
    for c,grp in headers:
     subject=clean(cells.get((r,c)))
     if not subject or subject in ('.','-'):continue
-    teacher=clean(cells.get((r,c+1)));room=clean_room(cells.get((r,c+2)))
-    if teacher=='.':teacher=''
+    room=clean_room(cells.get((r,c+2)))
     if room=='.':room=''
     dest=data.setdefault(grp,{'days':{day:[] for day in DAYS}})
-    lesson={'date':date,'number':number,'time':tm,'subject':subject,'teacher':teacher,'room':room}
+    lesson={'date':date,'number':number,'time':tm,'subject':subject,'room':room}
     if lesson not in dest['days'][day]:dest['days'][day].append(lesson)
   sheet_dates.append(seen)
  for grp in data:
@@ -91,7 +90,6 @@ def parse_pdf(raw_path):
      vs.sort(key=lambda w:(round(w[1]/3),w[0]));return clean(' '.join(w[4] for w in vs))
     subject=column(left,tbound)
     if not subject:continue
-    teacher=column(tbound,rbound)
     room=column(rbound,right)
     # PDF columns can visually overlap. Never display long spillover as a room.
     if room == '.':room=''
@@ -104,7 +102,7 @@ def parse_pdf(raw_path):
     num=int(numws[0][4]) if numws else None
     subject=re.sub(r'\s+',' ',subject)
     if subject and len(subject)>1 and not subject.lower().startswith(('недели','занятия')):
-     grp['days'][day].append({'date':(datetime.date(2026,11,9)+datetime.timedelta(days=di)).strftime('%d.%m.%y'), 'number':num,'time':tick[4].zfill(6)+end if False else f"{int(tick[4].split(':')[0]):02}:{tick[4].split(':')[1].rstrip('-')}–{end}", 'subject':subject, 'teacher':teacher, 'room':room})
+     grp['days'][day].append({'date':(datetime.date(2026,11,9)+datetime.timedelta(days=di)).strftime('%d.%m.%y'), 'number':num,'time':tick[4].zfill(6)+end if False else f"{int(tick[4].split(':')[0]):02}:{tick[4].split(':')[1].rstrip('-')}–{end}", 'subject':subject,  'room':room})
  return {'groups':data,'dates':[(datetime.date(2026,11,9)+datetime.timedelta(days=i)).strftime('%d.%m.%y') for i in range(6)],'format':'pdf'}
 
 if __name__=='__main__':
