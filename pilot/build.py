@@ -10,7 +10,7 @@ def build(dest):
         shutil.copyfile(root/'scripts'/name, dest/name)
     shutil.copyfile(root/'pilot'/'handler.py', dest/'handler.py')
     shutil.copyfile(root/'pilot'/'tyumen.py', dest/'tyumen.py')
-    for name in ('view.html','view.py'):
+    for name in ('view.html','view.py','directory.json'):
         shutil.copyfile(root/'pilot'/name, dest/name)
     (dest/'requirements.txt').write_text('xlrd==2.0.1\nopenpyxl==3.1.5\ndefusedxml==0.7.1\n')
     html = (root/'index.html').read_text()

@@ -46,6 +46,7 @@ jobs:
             academic_weeks.json
             index.html
             view.html
+            directory.json
             requirements.txt
       - name: Verify private object and disabled import
         env:

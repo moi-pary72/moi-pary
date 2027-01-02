@@ -29,12 +29,35 @@ aside small{display:block;font-size:11px}footer{margin-top:22px;line-height:1.9}
 #hint{font-size:13px;margin:9px 0;color:#345785}#archive{padding:0 12px;background:#165ac3;color:#fff}
 #empty{padding:22px 14px;text-align:center;background:white;border-radius:16px}#empty p{font-size:14px;margin:6px auto 16px;color:#566a86}
 [hidden]{display:none!important}@media(max-width:390px){main{padding:0 10px 24px}.hero{padding:14px}article{gap:7px;padding:11px 9px}section{padding-left:8px}section b{font-size:14px}.hero label select{font-size:14px;padding:0 4px}h1{font-size:17px}aside{font-size:14px}}
+body:has(dialog[open]){overflow:hidden}
+#open,#share,#mine,#missing,#copyDraft{color:#1454aa;padding:0 12px;font-weight:600;background:#e4edfc}
+#open{display:flex;align-items:center;gap:8px}#open svg{width:18px}#share{font-size:13px;width:100%;margin-bottom:10px}
+#choose{font-size:19px;font-weight:700;background:transparent;padding:0;color:white}
+#drawer{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;height:88dvh;max-height:96dvh;border:0;border-radius:22px 22px 0 0;padding:0 18px max(22px,env(safe-area-inset-bottom));background:#f4f7fc;color:#142744;overscroll-behavior:contain}
+#drawer::backdrop{background:#071d40a6}
+#drawer[open]{animation:appear .18s ease-out}
+@keyframes appear{from{transform:translateY(12%);opacity:.5}}
+@media(prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+.top{position:sticky;top:0;background:#f4f7fc;padding:9px 0;z-index:1}
+.top:before{content:'';display:block;margin:auto;width:42px;height:4px;border-radius:9px;background:#bed0e6}
+.top .line{margin:4px 0}#heading{font-size:21px;margin:0}#close{background:none;color:#405979;width:44px;font-size:28px}
+#drawer label,#count{color:#536a88;font-size:13px;margin:7px 0 4px}#count{margin:12px 0 0}
+#city,#query,#proposal{font:inherit;width:100%;border:1px solid #d6e0ef;background:white;border-radius:12px;padding:10px 12px;min-height:44px;font-size:16px;color:#142744}
+#city{font-weight:650}#types{display:flex;gap:3px;margin:10px 0;padding:3px;background:#e2ebf8;border-radius:14px}
+#types button{background:transparent;font-size:13px;flex:auto;color:#365478;font-weight:600;padding:3px}
+#types [aria-pressed=true]{background:#155bc5;color:white}
+#matches a,#matches button{display:block;width:100%;border-radius:14px;padding:12px 14px;text-decoration:none;background:white;text-align:left;color:#142744;margin-bottom:8px;line-height:1.4;border:1px solid #e6ecf5}
+#matches b{display:flex;justify-content:space-between;font-size:16px}#matches b:after{content:'›';color:#155bc5}
+#matches small{display:block;margin:3px 0 7px}#matches span{color:#4d6787;font-size:12px;font-weight:650}
+#matches .ready{color:#007968}#matches a:hover{border-color:#548ad1}#missing,#mine{width:100%}#copyDraft{margin-top:5px}
+@media(max-height:600px){.top{position:static}}
+@media(min-width:700px){#drawer{inset:0;margin:auto;border-radius:22px;height:84dvh}}
 </style>
 <main>
-<header><strong><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#155bc5"/><path d="M8 11Q14 10 20 14Q26 10 32 11V28Q26 27 20 31Q14 27 8 28Z" fill="white"/><path d="M20 14V30" stroke="#155bc5" stroke-width="2"/></svg>Мои пары</strong><small>Тюмень · Тест</small></header>
+<header><strong><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#155bc5"/><path d="M8 11Q14 10 20 14Q26 10 32 11V28Q26 27 20 31Q14 27 8 28Z" fill="white"/><path d="M20 14V30" stroke="#155bc5" stroke-width="2"/></svg>Мои пары</strong><button id="open" aria-haspopup="dialog"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4h18M1 10h18M1 16h18"/></svg>Выбрать</button></header>
 <div class="hero">
 <svg viewBox="0 0 200 138" fill="none" stroke="#bceaff" stroke-width="1.3"><path d="M5 118H200M48 54L120 17L192 54H48V61H192V54M65 49L120 23L175 49ZM48 107H192V113H48ZM120 17V1L142 6L120 11M5 73H47M6 80H47M193 75H200"/><circle cx="120" cy="38" r="6"/><path id="col" d="M56 61V66H70V61M58 66V102H68V66M56 107V102H70V107M63 66V102"/><use href="#col" x="23"/><use href="#col" x="46"/><use href="#col" x="69"/><use href="#col" x="92"/><use href="#col" x="115"/></svg>
-<div class="bar"><select id="school" aria-label="Техникум"><option value="ttipks">ТТИПКС</option><option value="tci">ТТСИ и ГХ</option></select><button id="pin" aria-label="Запомнить группу" title="Запомнить группу">☆</button></div>
+<div class="bar"><button id="choose" aria-haspopup="dialog"></button><select hidden id="school" aria-label="Техникум"><option value="ttipks">ТТИПКС</option><option value="tci">ТТСИ и ГХ</option></select><button id="pin" aria-label="Запомнить группу" title="Запомнить группу">☆</button></div>
 <small id="full"></small>
 <div class="picks"><label><span id="kind"></span><select id="dep"></select></label><label>Группа<select id="group"></select></label></div>
 </div>
@@ -44,8 +67,19 @@ aside small{display:block;font-size:11px}footer{margin-top:22px;line-height:1.9}
 <div id="note"></div>
 <div id="list"></div>
 <div id="empty" hidden><b id="why"></b><p id="detail"></p><button id="archive"></button></div>
-<footer class="meta"><a id="origin" rel="noreferrer">Источник расписания ↗</a><br><span id="stamp"></span><br>Закрытый снимок · без автообновления</footer>
-</main>
+<footer class="meta"><button id="share">Скопировать ссылку на группу</button><a id="origin" rel="noreferrer">Источник расписания ↗</a><br><span id="stamp"></span><br>Закрытый снимок · без автообновления</footer>
+</main><dialog id="drawer" aria-labelledby="heading">
+ <div class="top"><div class="line"><h2 id="heading">Где вы учитесь?</h2><button id="close" aria-label="Закрыть">×</button></div>
+ <button id="mine" hidden></button>
+ <label for="city">Город или посёлок</label><select id="city"></select>
+ <div id="types"><button data-type="all">Все</button><button data-type="spo">Колледжи и техникумы</button><button data-type="vo">Вузы</button></div>
+ <input id="query" type="search" aria-label="Поиск учебного заведения" placeholder="Название или сокращение">
+ <div id="count" role="status"></div></div>
+ <div id="matches"></div>
+ <button id="missing">Не нашли своё заведение?</button>
+ <div id="draft" hidden><label for="proposal">Черновик заявки · отправка вручную</label><textarea id="proposal" rows="3"></textarea><button id="copyDraft">Скопировать текст</button></div>
+</dialog>
+<script type="application/json" id="directory" data-mode="local">__DIRECTORY__</script>
 <script type="application/json" id="data">__DAYS__</script>
 <script>
 'use strict';
@@ -70,7 +104,65 @@ locationKey=()=>new URLSearchParams({school:school.value,d:dep.value,g:group.val
 rows=s=>days()[s]?.[dep.value]?.[group.value],
 latest=()=>Object.keys(days()).sort().reverse().find(s=>rows(s)?.length),
 node=(tag,text)=>{let n=document.createElement(tag);n.textContent=text;return n};
+const registry=JSON.parse($('directory').textContent),{items,cities}=registry,
+ drawer=$('drawer'),city=$('city'),query=$('query'),hosted=$('directory').dataset.mode==='hosted',
+ route=hosted?items.find(x=>location.pathname==='/'+x.city+'/'+x.key+'/'):null,
+ active=()=>items.find(x=>x.feed===school.value), path=x=>'/'+x.city+'/'+x.key+'/',
+ norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]/g,'');
+let type='all';
+for(const [id,title] of Object.entries(cities))city.add(new Option(title,id));
+function list(){
+ $('draft').hidden=true;
+ for(const b of $('types').children)b.setAttribute('aria-pressed',String(b.dataset.type===type));
+ const out=$('matches'), words=query.value.trim().split(/\s+/).map(norm);
+ out.replaceChildren();
+ const found=items.filter(x=>x.city===city.value&&(type==='all'||x.type===type)&&words.every(w=>norm([x.name,x.alias,...(x.aliases||[])].join(' ')).includes(w)));
+ $('count').textContent=found.length?'Найдено: '+found.length+' · '+cities[city.value]:'Совпадений нет. Измените запрос или город.';
+ for(const x of found){
+  const href=hosted?path(x):x.source||x.site;
+  const a=node(href?'a':'button',''),badge=node('span',x.feed?(x.feed==='ttipks'?'Расписание по датам':'Замены по корпусам'):x.archive&&hosted?'Архив · '+x.archive:x.source?'Расписание на сайте учреждения':x.site?'Официальный сайт':'Пока без расписания');
+  if(x.feed)badge.className='ready';
+  if(hosted||(!x.feed&&href))a.href=href;
+  else a.onclick=()=>{if(x.feed){school.value=x.feed;setup();drawer.close()}else draft(x.name)};
+  a.append(node('b',x.alias),node('small',x.name),badge);out.append(a)
+ }
+}
+function openPicker(){
+ city.value=route?.city||active().city; type='all';query.value='';
+ $('mine').hidden=!saved;
+ if(saved)$('mine').textContent='★  Моя группа · '+new URLSearchParams(saved).get('g');
+ list();drawer.showModal();drawer.scrollTop=0
+}
+function draft(name){
+ $('draft').hidden=false;$('proposal').value='Прошу добавить расписание в «Мои пары». Город — '+cities[city.value]+'. Учебное заведение — '+name;
+ $('proposal').focus();$('proposal').scrollIntoView({block:'nearest'})
+}
+async function copyText(text,button){
+ const prev=button.textContent;
+ try{await navigator.clipboard.writeText(text);button.textContent='Скопировано';setTimeout(()=>button.textContent=prev,1700)}
+ catch{window.prompt('Скопируйте текст',text)}
+}
+$('open').onclick=$('choose').onclick=openPicker;
+$('close').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientY<drawer.getBoundingClientRect().top)drawer.close()};
+city.onchange=()=>{type='all';query.value='';list();drawer.scrollTop=0};
+for(const b of $('types').children)b.onclick=()=>{type=b.dataset.type;list();drawer.scrollTop=0};
+query.oninput=()=>{list();drawer.scrollTop=0};
+$('missing').onclick=()=>draft(query.value);
+$('copyDraft').onclick=()=>copyText($('proposal').value,$('copyDraft'));
+$('mine').onclick=()=>{
+ const q=new URLSearchParams(saved),x=items.find(a=>a.feed===q.get('school'));if(!x)return;
+ if(hosted&&location.pathname!==path(x)){location.assign(path(x)+'#'+saved);return}
+ school.value=x.feed;setup(q.get('d'),q.get('g'));drawer.close()
+};
+$('share').hidden=!hosted;
+$('share').onclick=()=>copyText(location.origin+path(active())+'#'+locationKey(),$('share'));
+if(route?.feed){
+ school.value=route.feed;
+ if(params.get('school')!==route.feed){params.delete('d');params.delete('g')}
+}
 function setup(d,g){
+ $('choose').textContent=active().alias+'  ⌄';
  const first=school.value==='ttipks';
  $('kind').textContent=first?'Отделение':'Корпус';
  $('full').textContent=first?'Тюменский техникум индустрии питания, коммерции и сервиса':'Тюменский техникум строительной индустрии и городского хозяйства';
@@ -83,7 +175,7 @@ function render(){
  const first=school.value==='ttipks', chosen=locationKey(), pinned=saved===chosen;
  $('pin').textContent=pinned?'★':'☆';$('pin').setAttribute('aria-pressed',String(pinned));
  $('hint').textContent=pinned?'Ваша группа сохранена на этом устройстве':'☆  Запомнить группу на этом устройстве';
- try{history.replaceState(null,'','#'+chosen)}catch{}
+ try{history.replaceState(null,'',(hosted?path(active()):'')+'#'+chosen)}catch{}
  $('month').textContent=long(day);
  const mon=add(day,-((date(day).getUTCDay()+6)%7));
  $('week').replaceChildren();
